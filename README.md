@@ -1,94 +1,152 @@
-# Obsidian Sample Plugin
+# Korean Movie Search - Obsidian Plugin
 
-This is a sample plugin for Obsidian (https://obsidian.md).
+> 💡 **Inspired by [Korean Book Search](https://github.com/lazerfit/korean-book-search)**
+> 이 플러그인은 [lazerfit](https://github.com/lazerfit)님의 Korean Book Search 플러그인에서 영감을 받아 제작되었습니다.
+> This plugin is inspired by [Korean Book Search](https://github.com/lazerfit/korean-book-search) by [lazerfit](https://github.com/lazerfit).
 
-This project uses TypeScript to provide type checking and documentation.
-The repo depends on the latest plugin API (obsidian.d.ts) in TypeScript Definition format, which contains TSDoc comments describing what it does.
+한국 영화 정보를 자동으로 가져오는 Obsidian 플러그인입니다. 파일명을 기반으로 KOBIS(영화진흥위원회)와 TMDB API에서 영화 메타데이터를 검색하여 frontmatter를 자동으로 채워줍니다.
 
-This sample plugin demonstrates some of the basic functionality the plugin API can do.
-- Adds a ribbon icon, which shows a Notice when clicked.
-- Adds a command "Open Sample Modal" which opens a Modal.
-- Adds a plugin setting tab to the settings page.
-- Registers a global click event and output 'click' to the console.
-- Registers a global interval which logs 'setInterval' to the console.
+An Obsidian plugin that automatically fetches Korean movie information. Based on the filename, it searches KOBIS (Korean Film Council) and TMDB APIs to auto-fill frontmatter with movie metadata.
 
-## First time developing plugins?
+## Features
 
-Quick starting guide for new plugin devs:
+- 🎬 **Automatic Movie Information Fetching**: Search by Korean movie title
+- 📊 **Dual API Integration**:
+  - **KOBIS (Primary)**: Official Korean Film Council database for authoritative Korean film data
+  - **TMDB (Secondary)**: The Movie Database for poster images and ratings
+- 🌐 **Bilingual Support**: Korean and English UI
+- ⚙️ **Customizable Fields**: Toggle optional metadata fields and add custom fields
+- 🖼️ **Poster Images**: High-resolution poster support via TMDB
 
-- Check if [someone already developed a plugin for what you want](https://obsidian.md/plugins)! There might be an existing plugin similar enough that you can partner up with.
-- Make a copy of this repo as a template with the "Use this template" button (login to GitHub if you don't see it).
-- Clone your repo to a local development folder. For convenience, you can place this folder in your `.obsidian/plugins/your-plugin-name` folder.
-- Install NodeJS, then run `npm i` in the command line under your repo folder.
-- Run `npm run dev` to compile your plugin from `main.ts` to `main.js`.
-- Make changes to `main.ts` (or create new `.ts` files). Those changes should be automatically compiled into `main.js`.
-- Reload Obsidian to load the new version of your plugin.
-- Enable plugin in settings window.
-- For updates to the Obsidian API run `npm update` in the command line under your repo folder.
+## Setup
 
-## Releasing new releases
+### 1. Get KOBIS API Key (Required)
 
-- Update your `manifest.json` with your new version number, such as `1.0.1`, and the minimum Obsidian version required for your latest release.
-- Update your `versions.json` file with `"new-plugin-version": "minimum-obsidian-version"` so older versions of Obsidian can download an older version of your plugin that's compatible.
-- Create new GitHub release using your new version number as the "Tag version". Use the exact version number, don't include a prefix `v`. See here for an example: https://github.com/obsidianmd/obsidian-sample-plugin/releases
-- Upload the files `manifest.json`, `main.js`, `styles.css` as binary attachments. Note: The manifest.json file must be in two places, first the root path of your repository and also in the release.
-- Publish the release.
+1. Visit [KOBIS Open API](https://www.kobis.or.kr/kobisopenapi/homepg/apiservice/searchServiceInfo.do)
+2. Sign up and request an API key
+3. Once approved, copy your API key
 
-> You can simplify the version bump process by running `npm version patch`, `npm version minor` or `npm version major` after updating `minAppVersion` manually in `manifest.json`.
-> The command will bump version in `manifest.json` and `package.json`, and add the entry for the new version to `versions.json`
+### 2. Get TMDB API Key (Optional, for Poster Images)
 
-## Adding your plugin to the community plugin list
+1. Visit [TMDB](https://www.themoviedb.org/)
+2. Create an account
+3. Go to Settings → API → Create API Key
+4. Copy your API key (v3 auth)
 
-- Check the [plugin guidelines](https://docs.obsidian.md/Plugins/Releasing/Plugin+guidelines).
-- Publish an initial version.
-- Make sure you have a `README.md` file in the root of your repo.
-- Make a pull request at https://github.com/obsidianmd/obsidian-releases to add your plugin.
+### 3. Configure Plugin
 
-## How to use
+1. Open Obsidian Settings → Korean Movie Search
+2. Enter your KOBIS API key (required)
+3. Enter your TMDB API key (optional)
+4. Click "Save" for each key
 
-- Clone this repo.
-- Make sure your NodeJS is at least v16 (`node --version`).
-- `npm i` or `yarn` to install dependencies.
-- `npm run dev` to start compilation in watch mode.
+## Usage
 
-## Manually installing the plugin
+### Basic Usage
 
-- Copy over `main.js`, `styles.css`, `manifest.json` to your vault `VaultFolder/.obsidian/plugins/your-plugin-id/`.
+1. Create a new markdown file with a Korean movie title as the filename
+   - Example: `기생충.md`, `올드보이.md`, `살인의 추억.md`
 
-## Improve code quality with eslint (optional)
-- [ESLint](https://eslint.org/) is a tool that analyzes your code to quickly find problems. You can run ESLint against your plugin to find common bugs and ways to improve your code. 
-- To use eslint with this project, make sure to install eslint from terminal:
-  - `npm install -g eslint`
-- To use eslint to analyze this project use this command:
-  - `eslint main.ts`
-  - eslint will then create a report with suggestions for code improvement by file and line number.
-- If your source code is in a folder, such as `src`, you can use eslint with this command to analyze all files in that folder:
-  - `eslint ./src/`
+2. Activate the plugin using one of these methods:
+   - Click the 🎬 film icon in the left ribbon
+   - Use Command Palette (Ctrl/Cmd + P) → "Update movie frontmatter"
 
-## Funding URL
+3. The plugin will automatically:
+   - Search KOBIS for the movie
+   - Fetch detailed metadata
+   - Search TMDB for poster image (if API key provided)
+   - Update frontmatter with all information
+   - Rename file to safe title if needed
 
-You can include funding URLs where people who use your plugin can financially support it.
+### Example Result
 
-The simple way is to set the `fundingUrl` field to your link in your `manifest.json` file:
+For a file named `기생충.md`, the plugin generates:
 
-```json
-{
-    "fundingUrl": "https://buymeacoffee.com"
-}
+```yaml
+---
+tags: [드라마, 스릴러, 코미디]
+title: 기생충
+titleEn: Parasite
+director: 봉준호
+actors: 송강호, 이선균, 조여정, 최우식, 박소담
+genre: 드라마
+releaseDate: 2019-05-30
+runtime: 131
+nation: 한국
+company: CJ엔터테인먼트
+poster: https://image.tmdb.org/t/p/w500/...
+movieCd: 20184889
+tmdbId: 496243
+myRate: 0
+watchStatus: 보고싶음
+watchDate: 2026-02-02
+---
 ```
 
-If you have multiple URLs, you can also do:
+## Configuration
 
-```json
-{
-    "fundingUrl": {
-        "Buy Me a Coffee": "https://buymeacoffee.com",
-        "GitHub Sponsor": "https://github.com/sponsors",
-        "Patreon": "https://www.patreon.com/"
-    }
-}
+### Metadata Fields
+
+Toggle these optional fields in Settings:
+
+- **myRate**: Personal rating (0-10)
+- **watchStatus**: Watch status (보고싶음/보는중/봤음)
+- **watchDate**: Date watched (auto-set to today)
+- **tmdbRating**: TMDB average rating
+- **tmdbVotes**: TMDB vote count
+- **overview**: Movie plot synopsis
+
+### Display Options
+
+- **Limit actors**: Number of actors to include (1-10, default: 5)
+- **High-resolution poster**: Use w500 instead of w342 for TMDB posters
+
+### Custom Fields
+
+Add your own custom frontmatter fields:
+- Click "➕ Add" in Custom Frontmatter Fields section
+- Enter key-value pairs
+- Example: `location: CGV 강남`, `rating: ★★★★★`
+
+## Development
+
+### Build from Source
+
+```bash
+# Install dependencies
+npm install
+
+# Build the plugin
+npm run build
+
+# Development mode (auto-rebuild on changes)
+npm run dev
 ```
 
-## API Documentation
+### Project Structure
 
-See https://github.com/obsidianmd/obsidian-api
+```
+korean-movie-search/
+├── main.ts              # Main plugin class
+├── manifest.json        # Plugin metadata
+├── src/
+│   ├── movieService.ts  # API integration (KOBIS + TMDB)
+│   └── localeService.ts # Localization service
+└── locales/
+    ├── ko/messages.ts   # Korean translations
+    └── en/messages.ts   # English translations
+```
+
+## Credits
+
+- **Korean Film Council (KOBIS)**: Movie metadata API
+- **The Movie Database (TMDB)**: Poster images and ratings
+- **Inspired by**: [korean-book-search](https://github.com/lazerfit/korean-book-search) by lazerfit
+
+## License
+
+MIT License
+
+---
+
+Made with ❤️ for Korean cinema enthusiasts

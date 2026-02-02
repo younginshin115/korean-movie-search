@@ -1,11 +1,10 @@
 {
-	"id": "sample-plugin",
-	"name": "Sample Plugin",
+	"id": "korean-movie-search",
+	"name": "Korean Movie Search",
 	"version": "1.0.0",
 	"minAppVersion": "0.15.0",
-	"description": "Demonstrates some of the capabilities of the Obsidian API.",
-	"author": "Obsidian",
-	"authorUrl": "https://obsidian.md",
-	"fundingUrl": "https://obsidian.md/pricing",
+	"description": "Automatically fetch Korean movie information from KOBIS and TMDB APIs based on note title.",
+	"author": "shin-young-in",
+	"authorUrl": "https://github.com/lazerfit",
 	"isDesktopOnly": false
 }
