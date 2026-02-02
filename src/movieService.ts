@@ -219,10 +219,6 @@ export async function searchMovieTMDB(
 			include_adult: 'false',
 		});
 
-		if (year) {
-			params.append('year', year);
-		}
-
 		const response = await requestUrl({
 			url: `${TMDB_SEARCH_URL}?${params.toString()}`,
 		});
@@ -234,13 +230,13 @@ export async function searchMovieTMDB(
 			return null; // No match found, but not an error
 		}
 
-		// Return result with highest popularity if year matches
+		// Filter by year if provided (±1 year tolerance for KOBIS/TMDB discrepancies)
 		if (year) {
 			const yearNum = parseInt(year);
 			const matchingResults = results.filter((r) => {
 				if (!r.release_date) return false;
 				const releaseYear = parseInt(r.release_date.slice(0, 4));
-				return Math.abs(releaseYear - yearNum) <= 1; // ±1 year tolerance
+				return Math.abs(releaseYear - yearNum) <= 1;
 			});
 
 			if (matchingResults.length > 0) {
