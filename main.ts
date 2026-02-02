@@ -161,7 +161,7 @@ export default class KoreanMovieSearchPlugin extends Plugin {
 		});
 
 		this.addCommand({
-			id: 'korean-movie-search-update-frontmatter',
+			id: 'update-frontmatter',
 			name: 'Update movie frontmatter',
 			callback: async () => {
 				await this.handleMovieInfoEntry();
