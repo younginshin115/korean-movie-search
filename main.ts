@@ -275,8 +275,8 @@ class KoreanMovieSearchSettingTab extends PluginSettingTab {
 				});
 		});
 
-		// Display Options
-		new Setting(containerEl).setName('⚙️ Display Options').setHeading();
+		// Display
+		new Setting(containerEl).setName('⚙️ Display').setHeading();
 
 		new Setting(containerEl)
 			.setName(getLocaleMessage('limitActors'))
