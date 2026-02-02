@@ -1,7 +1,7 @@
 import { getLocaleMessage } from './localeService';
 import { requestUrl, Notice, FileManager, TFile, normalizePath } from 'obsidian';
 import type { MovieMetadata, CustomField, ToggleField } from '../main';
-import * as moment from 'moment';
+import moment from 'moment';
 
 // KOBIS API
 const KOBIS_SEARCH_URL = 'http://www.kobis.or.kr/kobisopenapi/webservice/rest/movie/searchMovieList.json';
@@ -88,14 +88,20 @@ export interface TMDBSearchResponse {
 }
 
 // Helper Functions
-export function cleanTitle(title: string): string {
-	return title
+export function cleanTitle(title: string): { cleanedTitle: string; year: string | null } {
+	// Extract year from title (e.g., "올드보이 (2003)" or "올드보이 2003")
+	const yearMatch = title.match(/\(?\d{4}\)?/);
+	const year = yearMatch ? yearMatch[0].replace(/[()]/g, '') : null;
+
+	const cleanedTitle = title
 		.replace(/\(.*\)/gi, '') // Remove parentheses
 		.replace(/\[.*]/gi, '') // Remove brackets
 		.replace(/\d{4}/g, '') // Remove year markers
 		.replace(':', '\uFF1A') // Convert : to fullwidth :
 		.replace('?', '\uFF1F') // Convert ? to fullwidth ?
 		.trim();
+
+	return { cleanedTitle, year };
 }
 
 function formatDate(dateStr: string): string {
@@ -109,7 +115,11 @@ function buildPosterURL(posterPath: string, size: 'w342' | 'w500' = 'w500'): str
 }
 
 // KOBIS API Functions
-export async function searchMovieKOBIS(title: string, apiKey: string): Promise<KOBISSearchResult | null> {
+export async function searchMovieKOBIS(
+	title: string,
+	apiKey: string,
+	preferredYear?: string | null
+): Promise<KOBISSearchResult | null> {
 	try {
 		const params = new URLSearchParams({
 			key: apiKey,
@@ -128,7 +138,36 @@ export async function searchMovieKOBIS(title: string, apiKey: string): Promise<K
 			return null;
 		}
 
-		return movieList[0]; // Return first match
+		// If only one result, return it
+		if (movieList.length === 1) {
+			return movieList[0];
+		}
+
+		// Multiple results: smart selection
+		let selectedMovie: KOBISSearchResult;
+
+		if (preferredYear) {
+			// Try to find movie with matching year
+			const yearMatch = movieList.find((m) => m.prdtYear === preferredYear);
+			if (yearMatch) {
+				selectedMovie = yearMatch;
+				new Notice(`Found ${movieList.length} results, selected ${preferredYear} version`);
+			} else {
+				// No exact year match, pick most recent
+				selectedMovie = movieList.reduce((latest, current) =>
+					parseInt(current.prdtYear) > parseInt(latest.prdtYear) ? current : latest
+				);
+				new Notice(`Found ${movieList.length} results, selected most recent (${selectedMovie.prdtYear})`);
+			}
+		} else {
+			// No year specified, pick most recent
+			selectedMovie = movieList.reduce((latest, current) =>
+				parseInt(current.prdtYear) > parseInt(latest.prdtYear) ? current : latest
+			);
+			new Notice(`Found ${movieList.length} results, selected most recent (${selectedMovie.prdtYear})`);
+		}
+
+		return selectedMovie;
 	} catch (error) {
 		new Notice(getLocaleMessage('SearchMovieError'));
 		console.error('KOBIS search error:', error);
@@ -271,7 +310,7 @@ export const buildUpdatedFrontmatterContent = async (
 			.map((g) => g.trim())
 			.filter((g) => g.length > 0);
 
-		await fileManager.processFrontMatter(file, (frontmatter: any) => {
+		await fileManager.processFrontMatter(file, (frontmatter: Record<string, unknown>) => {
 			// Core fields
 			frontmatter.tags = genreTags;
 			frontmatter.title = movieInfo.title;
@@ -294,9 +333,9 @@ export const buildUpdatedFrontmatterContent = async (
 				if (toggle.enabled && toggle.key.trim()) {
 					if (toggle.key === 'watchDate') {
 						frontmatter[toggle.key] = moment().format('YYYY-MM-DD');
-					} else if (toggle.key === 'tmdbRating' && movieInfo.tmdbRating) {
+					} else if (toggle.key === 'tmdbRating' && movieInfo.tmdbId) {
 						frontmatter[toggle.key] = movieInfo.tmdbRating;
-					} else if (toggle.key === 'tmdbVotes' && movieInfo.tmdbVotes) {
+					} else if (toggle.key === 'tmdbVotes' && movieInfo.tmdbId) {
 						frontmatter[toggle.key] = movieInfo.tmdbVotes;
 					} else if (toggle.key === 'overview' && movieInfo.overview) {
 						frontmatter[toggle.key] = movieInfo.overview;
@@ -326,7 +365,7 @@ export const buildUpdatedFrontmatterContent = async (
 };
 
 const setSafeTitle = (title: string): string => {
-	return title.replace(/[/:*?"<>|]/g, '_');
+	return title.replace(/[\\/:*?"<>|]/g, '_');
 };
 
 export const escapeHtml = (str: string): string => {

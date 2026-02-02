@@ -106,7 +106,7 @@ const localeMap: Record<string, LocaleMessages> = {
 	ko: koMessages,
 };
 
-export const getLocaleMessage = (key: keyof LocaleMessages, description: boolean = false) => {
+export const getLocaleMessage = (key: keyof LocaleMessages, description = false) => {
 	const language = getLanguage();
 	const userLocale = localeMap[language || 'en'];
 	return description ? userLocale[key].description : userLocale[key].message;

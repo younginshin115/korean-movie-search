@@ -7,7 +7,6 @@ import {
 	buildUpdatedFrontmatterContent,
 	escapeHtml,
 	cleanTitle,
-	type KOBISMovieInfo,
 } from './src/movieService';
 import { getLocaleMessage, type LocaleMessages } from './src/localeService';
 
@@ -92,15 +91,22 @@ export default class KoreanMovieSearchPlugin extends Plugin {
 		try {
 			await this.app.vault.rename(file, newPath);
 			new Notice(getLocaleMessage('updateMovieInfoSuccess'));
-		} catch {
+		} catch (error) {
 			new Notice(getLocaleMessage('updateMovieInfoError'));
+			console.error('File rename error:', error);
 		}
 	};
 
-	updateMovieFrontmatter = async (title: string, KOBIS_KEY: string, TMDB_KEY: string, file: TFile) => {
+	updateMovieFrontmatter = async (
+		title: string,
+		year: string | null,
+		KOBIS_KEY: string,
+		TMDB_KEY: string,
+		file: TFile
+	) => {
 		try {
-			// Stage 1: Search KOBIS by title
-			const searchResult = await searchMovieKOBIS(title, KOBIS_KEY);
+			// Stage 1: Search KOBIS by title with optional year
+			const searchResult = await searchMovieKOBIS(title, KOBIS_KEY, year);
 			if (!searchResult) return;
 
 			// Stage 2: Get detailed info from KOBIS
@@ -142,8 +148,8 @@ export default class KoreanMovieSearchPlugin extends Plugin {
 
 		if (file && file.extension === 'md') {
 			const rawTitle = file.basename;
-			const title = cleanTitle(rawTitle);
-			await this.updateMovieFrontmatter(title, KOBIS_KEY, TMDB_KEY, file);
+			const { cleanedTitle, year } = cleanTitle(rawTitle);
+			await this.updateMovieFrontmatter(cleanedTitle, year, KOBIS_KEY, TMDB_KEY, file);
 		}
 	};
 
@@ -184,11 +190,10 @@ export default class KoreanMovieSearchPlugin extends Plugin {
 	}
 }
 
-let kobisApiKeyInput = '';
-let tmdbApiKeyInput = '';
-
 class KoreanMovieSearchSettingTab extends PluginSettingTab {
 	plugin: KoreanMovieSearchPlugin;
+	private kobisApiKeyInput = '';
+	private tmdbApiKeyInput = '';
 
 	constructor(app: App, plugin: KoreanMovieSearchPlugin) {
 		super(app, plugin);
@@ -208,7 +213,7 @@ class KoreanMovieSearchSettingTab extends PluginSettingTab {
 				text.setPlaceholder('Enter KOBIS API key...')
 					.setValue(this.plugin.settings.KOBIS_API_KEY)
 					.onChange((value) => {
-						kobisApiKeyInput = value;
+						this.kobisApiKeyInput = value;
 					});
 			})
 			.addButton((btn) =>
@@ -216,12 +221,13 @@ class KoreanMovieSearchSettingTab extends PluginSettingTab {
 					.setButtonText('save')
 					.setCta()
 					.onClick(async () => {
-						this.plugin.settings.KOBIS_API_KEY = kobisApiKeyInput;
+						this.plugin.settings.KOBIS_API_KEY = this.kobisApiKeyInput;
 						try {
 							await this.plugin.saveSettings();
 							new Notice(getLocaleMessage('KOBISAPIkeySaved'));
-						} catch {
+						} catch (error) {
 							new Notice(getLocaleMessage('APIkeyError'));
+							console.error('Failed to save KOBIS API key:', error);
 						}
 					})
 			);
@@ -235,7 +241,7 @@ class KoreanMovieSearchSettingTab extends PluginSettingTab {
 				text.setPlaceholder('Enter TMDB API key...')
 					.setValue(this.plugin.settings.TMDB_API_KEY)
 					.onChange((value) => {
-						tmdbApiKeyInput = value;
+						this.tmdbApiKeyInput = value;
 					});
 			})
 			.addButton((btn) =>
@@ -243,12 +249,13 @@ class KoreanMovieSearchSettingTab extends PluginSettingTab {
 					.setButtonText('save')
 					.setCta()
 					.onClick(async () => {
-						this.plugin.settings.TMDB_API_KEY = tmdbApiKeyInput;
+						this.plugin.settings.TMDB_API_KEY = this.tmdbApiKeyInput;
 						try {
 							await this.plugin.saveSettings();
 							new Notice(getLocaleMessage('TMDBAPIkeySaved'));
-						} catch {
+						} catch (error) {
 							new Notice(getLocaleMessage('APIkeyError'));
+							console.error('Failed to save TMDB API key:', error);
 						}
 					})
 			);
