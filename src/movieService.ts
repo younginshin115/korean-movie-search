@@ -1,7 +1,6 @@
 import { getLocaleMessage } from './localeService';
 import { requestUrl, Notice, FileManager, TFile, normalizePath } from 'obsidian';
 import type { MovieMetadata, CustomField, ToggleField } from '../main';
-import moment from 'moment';
 
 // KOBIS API
 const KOBIS_SEARCH_URL = 'http://www.kobis.or.kr/kobisopenapi/webservice/rest/movie/searchMovieList.json';
