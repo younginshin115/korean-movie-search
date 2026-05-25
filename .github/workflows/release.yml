@@ -29,6 +29,16 @@ jobs:
         with:
           subject-path: main.js
 
+      - uses: anchore/sbom-action@v0
+        with:
+          file: main.js
+          output-file: main.js.spdx.json
+
+      - uses: actions/attest@v4
+        with:
+          subject-path: main.js
+          sbom-path: main.js.spdx.json
+
       - uses: softprops/action-gh-release@v2
         with:
           files: |
