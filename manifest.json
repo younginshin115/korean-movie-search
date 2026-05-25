@@ -1,7 +1,7 @@
 {
 	"id": "korean-movie-search",
 	"name": "Korean Movie Search",
-	"version": "1.0.0",
+	"version": "1.0.1",
 	"minAppVersion": "0.15.0",
 	"description": "Automatically fetch Korean movie information from KOBIS and TMDB APIs based on note title.",
 	"author": "shin-young-in",
